@@ -328,8 +328,9 @@
     @media (max-height: 500px) {
       .preview-frame { height: calc(100vh - 20px); height: calc(100svh - 20px); min-height: 300px; }
       .preview-cover span { top: 45%; left: 68%; }
-      /* the frame fills the screen, so keep the way out in reach */
-      #preview-done { position: fixed; z-index: 5; right: max(6px, env(safe-area-inset-right)); top: 45%; padding: 10px 12px; }
+      /* the frame fills the screen, so the way out sits in its free top corner */
+      .preview-actions { position: relative; }
+      #preview-done { position: absolute; z-index: 5; right: 6px; top: calc(100% + 16px); padding: 8px 12px; }
       #preview-done span { display: none; }
     }
 
