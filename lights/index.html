@@ -380,35 +380,98 @@
       .checklist li { background: #f9f9f9; border: 1px solid #ddd; }
       .preview { display: none; }
     }
+
+    /* Option picker */
+    .picker { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .picker h2 { font-size: 0.95rem; margin-bottom: 10px; }
+    .opt-row { display: flex; gap: 6px; }
+    .opt-row + .opt-row { margin-top: 6px; }
+    .opt {
+      flex: 1 1 0; min-width: 0; min-height: 44px;
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .opt.minor { flex: 0 0 auto; min-height: 36px; padding: 0 12px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    .opt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #04121f; }
+    .opt:disabled { opacity: 0.4; cursor: default; }
+    .opt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #lower-toggle { margin-left: auto; }
+    .picker-text { margin-top: 10px; font-size: 0.85rem; line-height: 1.45; min-height: 4.4em; }
+    @media (min-width: 640px) { .picker-text { min-height: 2.9em; } }
+
+    .stats .val { font-size: 1.25rem; white-space: nowrap; }
+    .stats .lbl { min-height: 2.6em; line-height: 1.3; }
+
+    .note { color: var(--muted); font-size: 0.82rem; font-weight: 400; }
+    .run-diagram p { font-size: 0.85rem; margin-bottom: 6px; }
+    .run-diagram h4 { font-size: 0.75rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    .detail-body ol.path { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+    .detail-body ol.path li { margin: 0; white-space: normal; border-radius: 12px; line-height: 1.35; }
+    .run-node.cable { border-style: dashed; color: var(--text); }
+    .run-node.lead, .run-node.bridge { background: transparent; border-color: var(--border); color: var(--muted); }
+    .run-node.bridge { border-style: dotted; }
+    .run-node.vent { background: var(--surface); border-color: var(--muted); color: var(--text); }
+    .edge-list { columns: 2 260px; column-gap: 24px; font-size: 0.85rem; }
+    .edge-list li { break-inside: avoid; }
+    .shop-item .name small { display: block; color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+    .shop-item .cost { white-space: normal; text-align: right; max-width: 38%; }
+    .shop-item.total { border-color: var(--accent); font-weight: 700; }
+
+    /* Tables: have to fit a phone without sideways scrolling */
+    table.cmp th, table.cmp td { padding: 8px 6px; white-space: normal; text-align: right; vertical-align: middle; }
+    table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+    table.cmp tbody th { background: transparent; color: var(--text); border-bottom: 1px solid var(--border); }
+    table.cmp tr.current th, table.cmp tr.current td { background: var(--accent-glow); color: #fff; }
+    table.cmp tr.current th { box-shadow: inset 3px 0 0 var(--accent); }
+    table.cmp .money { white-space: nowrap; }
+    table.products th { white-space: normal; }
+
+    @media (max-width: 520px) {
+      table.cmp, table.products { font-size: 0.75rem; }
+      table.cmp th, table.cmp td { padding: 8px 4px; }
+      table.products th, table.products td { padding: 7px 5px; }
+    }
+    @media (max-width: 380px) {
+      main { padding: 0 10px; }
+      .detail-body { padding: 14px 10px; }
+      table.cmp, table.products { font-size: 0.68rem; }
+      table.cmp th, table.cmp td { padding: 7px 3px; }
+      table.products th, table.products td { padding: 6px 3px; overflow-wrap: anywhere; }
+      .opt.minor { padding: 0 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      summary, summary .chevron { transition: none; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <h1>🏠 <span>Govee</span> Exterior Lighting Plan</h1>
-  <p>Two-story home · Permanent RGB Roofline Install</p>
+  <p>Two-story home · Permanent Outdoor Lights 2 Pro (H3A51)</p>
 </header>
 
 <main>
 
+  <!-- Option picker -->
+  <section class="picker" aria-labelledby="picker-title">
+    <h2 id="picker-title">Light option <span class="note">· options only, none is final</span></h2>
+    <noscript><p class="note">The option picker and its figures need JavaScript.</p></noscript>
+    <div role="group" aria-label="Light option">
+      <div class="opt-row" id="opts-main"></div>
+      <div class="opt-row" id="opts-minor">
+        <button type="button" class="opt minor" id="lower-toggle" aria-pressed="true">Lower roof</button>
+      </div>
+    </div>
+    <p class="picker-text" id="picker-text" role="status" aria-live="polite"></p>
+  </section>
+
   <!-- Stats -->
   <div class="stats">
-    <div class="stat">
-      <div class="val">~170ft</div>
-      <div class="lbl">Roofline Est.</div>
-    </div>
-    <div class="stat">
-      <div class="val">2 runs</div>
-      <div class="lbl">From attic vents</div>
-    </div>
-    <div class="stat">
-      <div class="val">~$600</div>
-      <div class="lbl">Pro budget</div>
-    </div>
-    <div class="stat">
-      <div class="val">216W</div>
-      <div class="lbl">Max draw (2× Pro)</div>
-    </div>
+    <div class="stat"><div class="val" id="stat-kits">—</div><div class="lbl">2 Pro kits</div></div>
+    <div class="stat"><div class="val" id="stat-cost">—</div><div class="lbl" id="stat-cost-label">Priced parts, before tax</div></div>
+    <div class="stat"><div class="val" id="stat-lights">—</div><div class="lbl">Lights, about</div></div>
+    <div class="stat"><div class="val" id="stat-dark">—</div><div class="lbl">Roof edge left dark</div></div>
   </div>
 
   <!-- 3D preview -->
@@ -421,13 +484,87 @@
       </summary>
       <div class="detail-body">
         <div class="preview-actions">
-          <a href="house/" target="_blank" rel="noopener">Open full screen ↗</a>
+          <a href="house/" id="fullscreen" target="_blank" rel="noopener">Open full screen ↗</a>
           <button type="button" class="preview-btn" id="preview-done" hidden>Done<span> — scroll page</span></button>
         </div>
         <div class="preview-frame" id="preview-frame">
           <iframe id="preview" src="house/" title="3D House Preview" loading="lazy" referrerpolicy="no-referrer" tabindex="-1"></iframe>
           <button type="button" class="preview-cover" id="preview-cover"><span>Tap or click to interact</span></button>
         </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Install Plan -->
+  <section>
+    <details open>
+      <summary>
+        <span class="icon">⚡</span>
+        <span id="plan-title">Install Plan</span>
+        <span class="chevron">▶</span>
+      </summary>
+      <div class="detail-body">
+        <p class="note">No option is final. Lengths come from the 3D preview’s model and are estimates (<span id="tolerance">±5%</span>): measure before cutting. This is not a cut list.</p>
+        <p class="note">In each path: blue is lit, dashed is extension cable (unlit), grey is string used to reach the next edge or a short unlit gap.</p>
+        <div id="runs"></div>
+        <div id="option-notes"></div>
+        <h3>Lit</h3>
+        <ul class="edge-list" id="lit"></ul>
+        <h3>Left dark</h3>
+        <ul class="edge-list" id="dark"></ul>
+        <h3>Power, every option</h3>
+        <ul>
+          <li>Source: the attic light circuit, with a GFCI to be added at the attic light and switch.</li>
+          <li>Each kit’s control box and power adapter are assumed to sit at its side vent.</li>
+          <li>No extra power feed into the light string.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- Parts and cost -->
+  <section>
+    <details open>
+      <summary>
+        <span class="icon">🛒</span>
+        <span id="parts-title">Parts and Cost</span>
+        <span class="chevron">▶</span>
+      </summary>
+      <div class="detail-body">
+        <div id="items"></div>
+        <p id="work"></p>
+        <p class="note">Prices listed on us.govee.com on <span id="price-date"></span>, before tax; prices change. Electrician and wiring costs, including the GFCI, are left out. Items marked “price not confirmed” are not in the total. Govee says it sells no 2 Pro parts separately.</p>
+        <h3>Listed in each 100 ft box</h3>
+        <p>Power adapter, control box, 6 × 16.4 ft light strings, 1 Y connector, 2 wire connectors, two 4 ft and one 12 ft extension cords, 44 clip bases, 15 screws and 18 spare adhesive pads. Confirm in the box.</p>
+        <p class="note">The routes above were worked out around one 16 ft extension cable and do not count the included cords. Check while measuring whether those can stand in.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- All options -->
+  <section>
+    <details open>
+      <summary>
+        <span class="icon">📊</span>
+        All Options Compared
+        <span class="chevron">▶</span>
+      </summary>
+      <div class="detail-body">
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th scope="col">Option</th>
+              <th scope="col">Cost</th>
+              <th scope="col">Kits</th>
+              <th scope="col">Y</th>
+              <th scope="col">Cable</th>
+              <th scope="col">Left over (ft)</th>
+              <th scope="col">Dark (ft)</th>
+            </tr>
+          </thead>
+          <tbody id="compare"></tbody>
+        </table>
+        <p class="note" id="compare-note"></p>
       </div>
     </details>
   </section>
@@ -441,63 +578,12 @@
         <span class="chevron">▶</span>
       </summary>
       <div class="detail-body">
-        <h3>Property</h3>
         <ul>
           <li><strong>Home:</strong> Two-story</li>
-          <li><strong>Footprint:</strong> ~34 ft × 41 ft</li>
-          <li><strong>Roofline length:</strong> ~160–180 ft (all 4 sides)</li>
+          <li><strong>Upper roof edges:</strong> about <span id="edges-upper">—</span> ft</li>
+          <li><strong>Garage and porch roof edges:</strong> about <span id="edges-lower">—</span> ft</li>
+          <li><strong>All edges in the preview:</strong> about <span id="edges-total">—</span> ft</li>
           <li><strong>Attic vents:</strong> Two — left side and right side</li>
-        </ul>
-        <h3>Perimeter Estimate</h3>
-        <p>2 × (34 + 41) = 150 ft base perimeter. With overhangs and gable runs: <strong>~160–180 ft total</strong>. Two 100 ft runs = 200 ft total — comfortable coverage with a little to spare.</p>
-      </div>
-    </details>
-  </section>
-
-  <!-- Install Plan -->
-  <section>
-    <details open>
-      <summary>
-        <span class="icon">⚡</span>
-        Install Plan
-        <span class="chevron">▶</span>
-      </summary>
-      <div class="detail-body">
-        <h3>Overview</h3>
-        <p>Two independent runs, each fed from its respective attic vent. Power source: attic furnace circuit.</p>
-
-        <h3>Run 1 — Left Side</h3>
-        <div class="run-diagram">
-          <div class="run-label">Run 1 · ~75–85 ft</div>
-          <div class="run-path">
-            <span class="run-node">🔌 Left Vent</span>
-            <span class="run-arrow">→</span>
-            <span class="run-node">Left Side</span>
-            <span class="run-arrow">→</span>
-            <span class="run-node">Front Roofline</span>
-          </div>
-          <div class="run-dist">Covers left side + entire front</div>
-        </div>
-
-        <h3>Run 2 — Right Side</h3>
-        <div class="run-diagram">
-          <div class="run-label">Run 2 · ~75–85 ft</div>
-          <div class="run-path">
-            <span class="run-node">🔌 Right Vent</span>
-            <span class="run-arrow">→</span>
-            <span class="run-node">Right Side</span>
-            <span class="run-arrow">→</span>
-            <span class="run-node">Back Roofline</span>
-          </div>
-          <div class="run-dist">Covers right side + entire back</div>
-        </div>
-
-        <h3>Coverage</h3>
-        <ul>
-          <li>✅ All 4 sides covered</li>
-          <li>✅ No single point of failure — runs are independent</li>
-          <li>✅ Power centralized in attic — no exterior outlets needed</li>
-          <li>✅ 200 ft total capacity handles 160–180 ft roofline with slack</li>
         </ul>
       </div>
     </details>
@@ -513,122 +599,38 @@
       </summary>
       <div class="detail-body">
         <div class="tbl-wrap">
-          <table>
+          <table class="products">
             <thead>
               <tr>
-                <th>Feature</th>
-                <th>Pro H706A <span class="badge">REC</span></th>
-                <th>Prism H707B</th>
-                <th>2 Pro</th>
+                <th scope="col">Feature</th>
+                <th scope="col">2 Pro H3A51 <span class="tag tag-green">CHOSEN</span></th>
+                <th scope="col">Pro H706A</th>
+                <th scope="col">Prism H707B</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Color</td>
-                <td>RGBWWIC</td>
-                <td>RGBWWIC triple</td>
-                <td>Dual-layer</td>
-              </tr>
-              <tr>
-                <td>Brightness</td>
-                <td>50 lm</td>
-                <td>60 lm</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>IP Rating</td>
-                <td><span class="tag tag-green">IP67/IP65</span></td>
-                <td><span class="tag tag-green">IP68/IP67</span></td>
-                <td><span class="tag tag-green">IP68</span></td>
-              </tr>
-              <tr>
-                <td>Cuttable</td>
-                <td>✅</td>
-                <td>✅</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>Adapter</td>
-                <td>Indoor</td>
-                <td>Outdoor</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>Color Temp</td>
-                <td>2700–6500K</td>
-                <td>—</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>Scenes</td>
-                <td>75</td>
-                <td>100+</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>Smart Home</td>
-                <td><span class="tag tag-blue">Matter</span></td>
-                <td>—</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>100 ft</td>
-                <td class="price">~$300 sale</td>
-                <td><span class="tag tag-yellow">N/A</span></td>
-                <td class="price">$500</td>
-              </tr>
-              <tr>
-                <td>150 ft</td>
-                <td>—</td>
-                <td class="price">~$650</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>200 ft</td>
-                <td class="price">~$460 sale</td>
-                <td class="price">$860</td>
-                <td class="price">$800</td>
-              </tr>
-              <tr>
-                <td><strong>2× 100ft budget</strong></td>
-                <td class="rec">✅ ~$600</td>
-                <td><span class="tag tag-red">~$1,300</span></td>
-                <td class="price">~$1,000</td>
-              </tr>
+              <tr><td>Kit length</td><td>100 ft</td><td>100 ft</td><td>150 ft</td></tr>
+              <tr><td>Lights per kit</td><td>42</td><td>60</td><td>—</td></tr>
+              <tr><td>Max per controller</td><td>200 ft</td><td>200 ft</td><td>200 ft</td></tr>
+              <tr><td>Listed price</td><td class="price">$499.99<br>2 kits: $799.99</td><td class="price">$279.99</td><td class="price">$699.99</td></tr>
+              <tr><td>Color</td><td>RGBWWIC, two layers</td><td>RGBWWIC</td><td>RGBWWIC, triple</td></tr>
+              <tr><td>Per light</td><td>55 lm</td><td>50 lm</td><td>60 lm</td></tr>
+              <tr><td>White range</td><td>1000–10000K</td><td>2700–6500K</td><td>2700–6500K</td></tr>
+              <tr><td>Lights IP</td><td>IP68</td><td>IP67</td><td>IP68</td></tr>
+              <tr><td>Control box</td><td>IP67</td><td>IP65</td><td>IP67</td></tr>
+              <tr><td>Adapter</td><td>IP67, can stay outdoors</td><td>Indoor only</td><td>Outdoor</td></tr>
+              <tr><td>Temperature</td><td>−22 to 140°F</td><td>−4 to 140°F</td><td>−22 to 140°F</td></tr>
+              <tr><td>Scenes</td><td>100</td><td>75</td><td>100+</td></tr>
+              <tr><td>Matter</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td>Cuttable</td><td>Yes, help advised</td><td>Yes</td><td>Yes, help advised</td></tr>
             </tbody>
           </table>
         </div>
-        <br>
+        <p class="note">Listed prices as of the date under Parts and Cost, before tax.</p>
         <div class="tip">
           <span class="ti">💚</span>
-          <span><strong>Recommendation: Pro H706A.</strong> Best value at ~$600 for 2× 100 ft. Matter support for future integrations. Indoor adapter kept dry in attic. Ample brightness and scene count for seasonal use.</span>
+          <span><strong>Chosen product: 2 Pro (H3A51, 100 ft kits).</strong> A Y connector for independently controlled split runs, an outdoor-rated control box and adapter, a −22°F rating and two color layers. It costs more per kit than the Pro. The other two are listed for comparison only.</span>
         </div>
-      </div>
-    </details>
-  </section>
-
-  <!-- Shopping Lists -->
-  <section>
-    <details>
-      <summary>
-        <span class="icon">🛒</span>
-        Shopping Lists
-        <span class="chevron">▶</span>
-      </summary>
-      <div class="detail-body">
-        <h3>✅ Recommended — Pro H706A (~$650–700)</h3>
-        <div class="shop-item"><span class="bullet"></span><span class="name">2× Govee Pro H706A 100ft strips</span><span class="cost">~$600</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">1× Extension cable (optional)</span><span class="cost">~$50</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">2× GFCI outlets (attic circuit protection)</span><span class="cost">~$20</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">Junction box + Romex as needed</span><span class="cost">~$20</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">Chalk line (for alignment)</span><span class="cost">~$8</span></div>
-
-        <h3 style="margin-top:16px;">Alternative — Prism H707B (~$1,350+)</h3>
-        <div class="shop-item"><span class="bullet"></span><span class="name">2× Govee Prism H707B 150ft strips</span><span class="cost">~$1,300</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">~50 ft waste per run (no 100ft option)</span><span class="cost">⚠️</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">2× GFCI outlets</span><span class="cost">~$20</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">Junction box + Romex</span><span class="cost">~$20</span></div>
-        <div class="shop-item"><span class="bullet"></span><span class="name">Chalk line</span><span class="cost">~$8</span></div>
       </div>
     </details>
   </section>
@@ -642,7 +644,7 @@
         <span class="chevron">▶</span>
       </summary>
       <div class="detail-body">
-        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:14px;">Tap checkboxes and fill in measurements before ordering.</p>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:14px;">Tap checkboxes and fill in measurements before cutting.</p>
 
         <div class="checklist-group">
           <h3>Side Lengths</h3>
@@ -665,7 +667,7 @@
             </li>
             <li>
               <input type="checkbox" id="c5">
-              <label for="c5">Total perimeter: <input class="field" placeholder="__ ft" size="8"></label>
+              <label for="c5">Garage and porch roof: <input class="field" placeholder="__ ft" size="8"></label>
             </li>
           </ul>
         </div>
@@ -689,15 +691,23 @@
           <ul class="checklist">
             <li>
               <input type="checkbox" id="c8">
-              <label for="c8">Run 1 total (vent + left + front): <input class="field" placeholder="__ ft" size="8"></label>
+              <label for="c8">Option being measured (A–E): <input class="field" placeholder="__" size="4"></label>
             </li>
             <li>
               <input type="checkbox" id="c9">
-              <label for="c9">Run 2 total (vent + right + back): <input class="field" placeholder="__ ft" size="8"></label>
+              <label for="c9">Kit A string total: <input class="field" placeholder="__ ft" size="8"></label>
             </li>
             <li>
               <input type="checkbox" id="c10">
-              <label for="c10">Both runs fit within 100 ft each?</label>
+              <label for="c10">Kit B string total: <input class="field" placeholder="__ ft" size="8"></label>
+            </li>
+            <li>
+              <input type="checkbox" id="c11">
+              <label for="c11">Kit C string total (option C only): <input class="field" placeholder="__ ft" size="8"></label>
+            </li>
+            <li>
+              <input type="checkbox" id="c12">
+              <label for="c12">Every kit fits within 100 ft of string?</label>
             </li>
           </ul>
         </div>
@@ -706,24 +716,32 @@
           <h3>Electrical</h3>
           <ul class="checklist">
             <li>
-              <input type="checkbox" id="c11">
-              <label for="c11">Attic furnace circuit confirmed live</label>
-            </li>
-            <li>
-              <input type="checkbox" id="c12">
-              <label for="c12">Breaker ID / label: <input class="field" placeholder="breaker #" size="8"></label>
-            </li>
-            <li>
               <input type="checkbox" id="c13">
-              <label for="c13">Available circuit capacity (15A = 1800W, used: __ W): <input class="field" placeholder="__ W" size="6"></label>
+              <label for="c13">Attic light circuit confirmed as the source</label>
             </li>
             <li>
               <input type="checkbox" id="c14">
-              <label for="c14">GFCI protection planned at power entry</label>
+              <label for="c14">Breaker ID / label: <input class="field" placeholder="breaker #" size="8"></label>
             </li>
             <li>
               <input type="checkbox" id="c15">
-              <label for="c15">Eave mounting location for control box scoped</label>
+              <label for="c15">Circuit rating and present load: <input class="field" placeholder="__ A / __ W" size="10"></label>
+            </li>
+            <li>
+              <input type="checkbox" id="c16">
+              <label for="c16">GFCI planned at the attic light and switch</label>
+            </li>
+            <li>
+              <input type="checkbox" id="c17">
+              <label for="c17">Feed stays on when the attic light is off</label>
+            </li>
+            <li>
+              <input type="checkbox" id="c18">
+              <label for="c18">Control box and adapter spot at each side vent scoped</label>
+            </li>
+            <li>
+              <input type="checkbox" id="c19">
+              <label for="c19">Adapter label: <input class="field" placeholder="__ V / __ W" size="10"></label>
             </li>
           </ul>
         </div>
@@ -741,29 +759,24 @@
       </summary>
       <div class="detail-body">
         <div class="elec-card">
-          <h4>Pro H706A — Power Specs</h4>
+          <h4>2 Pro (H3A51) — Power and Ratings</h4>
           <ul>
-            <li>Adapter: 36V DC, 3A, 108W (indoor)</li>
-            <li>2× units = <strong>~216W max</strong></li>
-            <li>15A circuit = 1,800W capacity — <span class="tag tag-green">well within limits</span></li>
-            <li>Adapter stays in attic, dry and protected</li>
-          </ul>
-        </div>
-        <div class="elec-card">
-          <h4>Prism H707B — Power Specs</h4>
-          <ul>
-            <li>Adapter: 36V DC, 2.3A, 72W (outdoor)</li>
-            <li>2× units = ~144W max</li>
-            <li>Outdoor adapter — needs weatherproof housing under eave</li>
+            <li>Adapter voltage and wattage: <strong>confirm on the label</strong></li>
+            <li>One control box and one power adapter per kit; 42 lights on the 100 ft kit</li>
+            <li>Lights and Y connector IP68; control box and power adapter IP67</li>
+            <li>Govee says the control box and adapter can both stay outdoors</li>
+            <li>Rated −22°F to 140°F (one figure for the whole product); a closed attic can pass 140°F in summer</li>
+            <li>200 ft maximum per controller, including extensions</li>
+            <li>Do not add an extra power feed</li>
           </ul>
         </div>
         <h3>Requirements</h3>
         <ul>
-          <li>🔒 <strong>GFCI protection required</strong> on all outdoor lighting circuits</li>
-          <li>Control box mounts outside under eave — verify weatherproofing</li>
-          <li>Run Romex from furnace circuit breaker through attic to vent exit point</li>
-          <li>Use junction box at vent exit; seal penetration with foam/caulk</li>
-          <li>Label breaker clearly after install</li>
+          <li>🔒 <strong>GFCI protection required:</strong> to be added at the attic light and switch</li>
+          <li>Have whoever wires it confirm the circuit’s rating and load, and that the feed is not switched off with the attic light</li>
+          <li>Use a licensed electrician to add outlets or change wiring</li>
+          <li>Waterproof every outdoor connection, seal cut ends, and seal any penetration</li>
+          <li>Label the breaker clearly after install</li>
         </ul>
       </div>
     </details>
@@ -778,15 +791,15 @@
         <span class="chevron">▶</span>
       </summary>
       <div class="detail-body">
-        <div class="tip"><span class="ti">1️⃣</span><span>Start at the power point (vent), work outward. Don't start in the middle.</span></div>
-        <div class="tip"><span class="ti">📏</span><span>Snap a <strong>chalk line</strong> along the fascia first — ensures perfectly straight runs.</span></div>
-        <div class="tip"><span class="ti">🔵</span><span>Press each clip ~8 seconds for VHB adhesive to bond. Sunny sides get extra clips for heat expansion.</span></div>
-        <div class="tip"><span class="ti">✂️</span><span><strong>Cut only at marked cut points.</strong> Never mid-segment. Measure twice.</span></div>
-        <div class="tip"><span class="ti">💧</span><span>Waterproof all splices, especially at corners. Use heat-shrink or Govee splice connectors.</span></div>
-        <div class="tip"><span class="ti">🧪</span><span><strong>Test the full run on the ground before mounting.</strong> Much easier to troubleshoot before it's on the roof.</span></div>
-        <div class="tip"><span class="ti">📱</span><span>Govee app syncs both controllers together — set up same segment count so animations align.</span></div>
-        <div class="tip"><span class="ti">🌡️</span><span>Rated <strong>−4°F to 140°F</strong> — Local winters are no problem.</span></div>
-        <div class="tip"><span class="ti">⚠️</span><span>Furnace circuit: confirm it's not on a dedicated furnace breaker. Use a shared attic/lighting circuit if available, or add a sub-branch.</span></div>
+        <div class="tip"><span class="ti">1️⃣</span><span>Start at the control box by its side vent and work outward.</span></div>
+        <div class="tip"><span class="ti">📏</span><span>Snap a <strong>chalk line</strong> first to keep runs straight.</span></div>
+        <div class="tip"><span class="ti">🔵</span><span>Hold each adhesive pad down for at least five seconds, and back it up with the supplied screw clips.</span></div>
+        <div class="tip"><span class="ti">✂️</span><span><strong>Cut only between lights</strong> (three wires) and rejoin with waterproof connectors. Govee suggests professional help for cutting the 2 Pro.</span></div>
+        <div class="tip"><span class="ti">💧</span><span>Waterproof every joint and seal cut ends.</span></div>
+        <div class="tip"><span class="ti">🧪</span><span><strong>Test on the ground before mounting</strong>, including every splitter and cut branch.</span></div>
+        <div class="tip"><span class="ti">🔀</span><span>Independent control across a split is documented for Govee’s Y connector only. Third-party splitters: 2 Pro compatibility unconfirmed.</span></div>
+        <div class="tip"><span class="ti">📱</span><span>Each kit has its own control box. Check on the ground that effects match across kits and branches.</span></div>
+        <div class="tip"><span class="ti">📐</span><span>Spacing between lights: <strong>measure the string</strong>. Govee’s pages do not agree.</span></div>
       </div>
     </details>
   </section>
@@ -800,21 +813,25 @@
         <span class="chevron">▶</span>
       </summary>
       <div class="detail-body">
-        <a class="link-row" href="https://us.govee.com/products/govee-rgbicww-led-permanent-outdoor-lights" target="_blank" rel="noopener">
+        <a class="link-row" href="https://us.govee.com/products/govee-permanent-outdoor-lights-2-pro" target="_blank" rel="noopener">
           <span class="lr-icon">💡</span>
-          <span>Govee Pro H706A — RGBICWW Permanent Outdoor Lights</span>
+          <span>Govee Permanent Outdoor Lights 2 Pro (H3A51)</span>
         </a>
-        <a class="link-row" href="https://us.govee.com/products/govee-permanent-outdoor-lights-prism" target="_blank" rel="noopener">
-          <span class="lr-icon">💡</span>
-          <span>Govee Prism H707B — Permanent Outdoor Lights</span>
+        <a class="link-row" href="https://us.govee.com/blogs/outdoor-lighting/how-to-cut-splice-or-extend-govee-permanent-outdoor-lights" target="_blank" rel="noopener">
+          <span class="lr-icon">✂️</span>
+          <span>How to Cut, Splice, or Extend Govee Permanent Lights</span>
         </a>
         <a class="link-row" href="https://us.govee.com/blogs/outdoor-lighting/govee-permanent-outdoor-lights-installation" target="_blank" rel="noopener">
           <span class="lr-icon">📖</span>
           <span>Official Installation Guide</span>
         </a>
-        <a class="link-row" href="https://us.govee.com/blogs/outdoor-lighting/how-to-cut-splice-or-extend-govee-permanent-outdoor-lights" target="_blank" rel="noopener">
-          <span class="lr-icon">✂️</span>
-          <span>How to Cut, Splice, or Extend Govee Permanent Lights</span>
+        <a class="link-row" href="https://us.govee.com/blogs/outdoor-lighting/best-hidden-permanent-outdoor-lights" target="_blank" rel="noopener">
+          <span class="lr-icon">📖</span>
+          <span>Outdoor power adapter and Y connector directions</span>
+        </a>
+        <a class="link-row" href="https://us.govee.com/blogs/christmas-decorations/two-story-permanent-vs-temporary-christmas-lights" target="_blank" rel="noopener">
+          <span class="lr-icon">📖</span>
+          <span>Permanent lights on two-story homes</span>
         </a>
       </div>
     </details>
@@ -826,7 +843,216 @@
   ajzahnow.dev/lights · Built with OpenClaw
 </footer>
 
+<!-- Generated from the light model by the preview build; do not edit by hand. -->
+<!-- lights-data:start -->
+<script type="application/json" id="lights-data">{"priceDate":"December 27, 2026","kitFt":100,"kitLights":42,"maxFt":200,"tightFt":10,"tolerancePct":5,"edges":{"upper":196,"lower":45,"total":242},"options":[
+{"id":"a","key":"A","name":"four upper sides, no lower","secondary":false,"on":{"kits":2,"ys":0,"cables":1,"cuts":0,"connections":1,"lights":70,"darkFt":77,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",17.9],["Right gable, front slope",17.9],["Right gable, back slope",17.9],["Back eave",36],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6]],"dark":[["Short front eave between the gables",1.4],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"runs":[
+{"id":"A","name":"Kit A: left vent, front, then part of the right front rake","from":"Left vent","string":87.1,"tolerance":4.4,"spare":12.9,"fit":"fits","left":"13","lights":35,"total":87.1,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"],["Big gable, right side eave",5.6,"lit"],["Gap back to the main roof",0.6,"bridge"],["Right front rake, lower part",6.4,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, upper right front rake, then the back","from":"Right vent","string":83.3,"tolerance":4.2,"spare":16.7,"fit":"fits","left":"17","lights":35,"total":99.3,"split":false,"trunk":[["Cable: vent up to the gable peak",2.5,"cable"],["Cable: peak out to the roof edge",1,"cable"],["Cable: down the right front rake, beside the lights",11.5,"cable"]],"branches":[[["Right front rake, upper part",11.5,"lit"],["Right gable, back slope",17.9,"lit"],["Back eave",36,"lit"],["Left gable, back slope",17.9,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit B 15.0 ft (1.0 ft slack).","cents":null}],"total":79999,"unpriced":true,"notes":[]}},
+{"id":"b","key":"B","name":"front, sides, lower (2 Y)","secondary":false,"on":{"kits":2,"ys":2,"cables":1,"cuts":5,"connections":8,"lights":72,"darkFt":75,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",15.2],["Right gable, front slope",17.9],["Right gable, back slope",17.9],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"dark":[["Left gable, back slope",2.7],["Back eave",36],["Short front eave between the gables",1.4],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4]],"runs":[
+{"id":"A","name":"Kit A: left vent, Y to left back slope and front","from":"Left vent","string":89.8,"tolerance":4.5,"spare":10.3,"fit":"fits","left":"10","lights":36,"total":89.8,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Left gable, back slope",15.2,"lit"]],[["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, Y to right back slope and front, then lower roof","from":"Right vent","string":87.6,"tolerance":4.4,"spare":12.4,"fit":"fits","left":"12","lights":36,"total":103.6,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, back slope",17.9,"lit"]],[["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"],["Cable: back along to the wall corner",1.5,"cable"],["Cable: down the front-right corner to the garage roof",8,"cable"],["Cable: across to the garage eave corner",1.6,"cable"],["Garage roof, right side eave",5.9,"lit"],["Garage roof, front eave",24.2,"lit"],["Garage roof, left side eave",5.9,"lit"],["Gap up to the porch eave",0.7,"bridge"],["Porch, front eave",5.5,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":2,"name":"Y connector (Govee)","note":"Listed in the 100 ft box, one per kit: confirm in the box.","cents":0},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit B 11.1 ft (4.9 ft slack).","cents":null},{"qty":5,"name":"Cuts in the light string: connectors and plug ends","note":"Each 100 ft box lists 2 wire connectors. Check what each cut needs; anything more has no confirmed price.","cents":null}],"total":79999,"unpriced":true,"notes":["The back eave and porch left side are dropped, and the left back slope stops after 15.2 ft.","The lower roof shares kit B’s front branch, so it cannot be controlled apart from the right front.","The drop needs plug ends on a cut string that fit the extension cable.","A Y must go where drawn. If it has to sit at the control box, each kit loses another 3.5 ft of margin."]},"off":{"kits":2,"ys":2,"cables":0,"cuts":4,"connections":6,"lights":55,"darkFt":116,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",15.2],["Right gable, front slope",17.9],["Right gable, back slope",17.9],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6]],"dark":[["Left gable, back slope",2.7],["Back eave",36],["Short front eave between the gables",1.4],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"runs":[
+{"id":"A","name":"Kit A: left vent, Y to left back slope and front","from":"Left vent","string":89.8,"tolerance":4.5,"spare":10.3,"fit":"fits","left":"10","lights":36,"total":89.8,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Left gable, back slope",15.2,"lit"]],[["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, Y to right back slope and front, then lower roof","from":"Right vent","string":45.4,"tolerance":2.3,"spare":54.6,"fit":"fits","left":"55","lights":19,"total":45.4,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, back slope",17.9,"lit"]],[["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":2,"name":"Y connector (Govee)","note":"Listed in the 100 ft box, one per kit: confirm in the box.","cents":0},{"qty":4,"name":"Cuts in the light string: connectors and plug ends","note":"Each 100 ft box lists 2 wire connectors. Check what each cut needs; anything more has no confirmed price.","cents":null}],"total":79999,"unpriced":true,"notes":["The back eave and porch left side are dropped, and the left back slope stops after 15.2 ft.","A Y must go where drawn. If it has to sit at the control box, each kit loses another 3.5 ft of margin."]}},
+{"id":"c","key":"C","name":"everything (needs 3rd kit)","secondary":false,"on":{"kits":3,"ys":0,"cables":1,"cuts":0,"connections":1,"lights":105,"darkFt":14,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",17.9],["Right gable, front slope",17.9],["Right gable, back slope",17.9],["Back eave",36],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"dark":[["Short front eave between the gables",1.4],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5]],"runs":[
+{"id":"A","name":"Kit A: left vent, lower left front slope, front gables and small gable","from":"Left vent","string":82.4,"tolerance":4.1,"spare":17.6,"fit":"fits","left":"18","lights":34,"total":98.4,"split":false,"trunk":[["Cable: vent up to the gable peak",2.5,"cable"],["Cable: peak out to the roof edge",1,"cable"],["Cable: down the left front slope, beside the lights",11.5,"cable"]],"branches":[[["Left front slope, lower part",6.4,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"],["Hop across to the small gable",4.5,"lead"],["Window gable, right rake",9.1,"lit"],["Window gable, left rake",9.1,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, back, both back slopes, then the upper left front slope","from":"Right vent","string":86.8,"tolerance":4.3,"spare":13.2,"fit":"fits","left":"13","lights":36,"total":86.8,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, back slope",17.9,"lit"],["Back eave",36,"lit"],["Left gable, back slope",17.9,"lit"],["Left front slope, upper part",11.5,"lit"]]]},
+{"id":"C","name":"Kit C (third kit): right vent, right front, then lower roof","from":"Right vent","string":84.9,"tolerance":4.2,"spare":15.1,"fit":"fits","left":"15","lights":35,"total":84.9,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"],["String back along to the wall corner",1.5,"lead"],["String down the front-right corner to the garage roof",8,"lead"],["String across to the garage eave corner",1.6,"lead"],["Garage roof, right side eave",5.9,"lit"],["Garage roof, front eave",24.2,"lit"],["Garage roof, left side eave",5.9,"lit"],["Gap up to the porch eave",0.7,"bridge"],["Porch, front eave",5.5,"lit"],["Porch, left side eave",4,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":1,"name":"2 Pro 100 ft kit (H3A51), single","cents":49999},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit A 15.0 ft (1.0 ft slack).","cents":null}],"total":129998,"unpriced":true,"notes":["The one cable is on the left front slope, so the drop on the front-right corner is made with the string itself: about five lights show there."]},"off":{"kits":3,"ys":0,"cables":1,"cuts":0,"connections":1,"lights":81,"darkFt":59,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",17.9],["Right gable, front slope",17.9],["Right gable, back slope",17.9],["Back eave",36],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6],["Window gable, left rake",9.1],["Window gable, right rake",9.1]],"dark":[["Short front eave between the gables",1.4],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"runs":[
+{"id":"A","name":"Kit A: left vent, lower left front slope, front gables and small gable","from":"Left vent","string":82.4,"tolerance":4.1,"spare":17.6,"fit":"fits","left":"18","lights":34,"total":98.4,"split":false,"trunk":[["Cable: vent up to the gable peak",2.5,"cable"],["Cable: peak out to the roof edge",1,"cable"],["Cable: down the left front slope, beside the lights",11.5,"cable"]],"branches":[[["Left front slope, lower part",6.4,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"],["Hop across to the small gable",4.5,"lead"],["Window gable, right rake",9.1,"lit"],["Window gable, left rake",9.1,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, back, both back slopes, then the upper left front slope","from":"Right vent","string":86.8,"tolerance":4.3,"spare":13.2,"fit":"fits","left":"13","lights":36,"total":86.8,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, back slope",17.9,"lit"],["Back eave",36,"lit"],["Left gable, back slope",17.9,"lit"],["Left front slope, upper part",11.5,"lit"]]]},
+{"id":"C","name":"Kit C (third kit): right vent, right front, then lower roof","from":"Right vent","string":27.6,"tolerance":1.4,"spare":72.4,"fit":"fits","left":"72","lights":11,"total":27.6,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":1,"name":"2 Pro 100 ft kit (H3A51), single","cents":49999},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit A 15.0 ft (1.0 ft slack).","cents":null}],"total":129998,"unpriced":true,"notes":[]}},
+{"id":"d","key":"D","name":"no Y, lower, back dark","secondary":false,"on":{"kits":2,"ys":0,"cables":1,"cuts":0,"connections":1,"lights":71,"darkFt":92,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",11.5],["Right gable, front slope",17.9],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"dark":[["Left gable, back slope",6.4],["Right gable, back slope",17.9],["Back eave",36],["Short front eave between the gables",1.4],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5]],"runs":[
+{"id":"A","name":"Kit A: left vent, most of the left side, then the front","from":"Left vent","string":88.2,"tolerance":4.4,"spare":11.8,"fit":"fits","left":"12","lights":36,"total":104.2,"split":false,"trunk":[["Cable: vent up to the gable peak",2.5,"cable"],["Cable: peak out to the roof edge",1,"cable"],["Cable: down the left back slope, beside the lights",11.5,"cable"]],"branches":[[["Left back slope, upper part",11.5,"lit"],["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"],["Big gable, right side eave",5.6,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, right front, then lower roof","from":"Right vent","string":84.9,"tolerance":4.2,"spare":15.1,"fit":"fits","left":"15","lights":35,"total":84.9,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"],["String back along to the wall corner",1.5,"lead"],["String down the front-right corner to the garage roof",8,"lead"],["String across to the garage eave corner",1.6,"lead"],["Garage roof, right side eave",5.9,"lit"],["Garage roof, front eave",24.2,"lit"],["Garage roof, left side eave",5.9,"lit"],["Gap up to the porch eave",0.7,"bridge"],["Porch, front eave",5.5,"lit"],["Porch, left side eave",4,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit A 15.0 ft (1.0 ft slack).","cents":null}],"total":79999,"unpriced":true,"notes":["The drop to the lower roof is made with the string itself, so about five lights show on the front-right corner. This does not give three full sides."]},"off":{"kits":2,"ys":0,"cables":1,"cuts":0,"connections":1,"lights":47,"darkFt":138,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",11.5],["Right gable, front slope",17.9],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6]],"dark":[["Left gable, back slope",6.4],["Right gable, back slope",17.9],["Back eave",36],["Short front eave between the gables",1.4],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"runs":[
+{"id":"A","name":"Kit A: left vent, most of the left side, then the front","from":"Left vent","string":88.2,"tolerance":4.4,"spare":11.8,"fit":"fits","left":"12","lights":36,"total":104.2,"split":false,"trunk":[["Cable: vent up to the gable peak",2.5,"cable"],["Cable: peak out to the roof edge",1,"cable"],["Cable: down the left back slope, beside the lights",11.5,"cable"]],"branches":[[["Left back slope, upper part",11.5,"lit"],["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"],["Big gable, right side eave",5.6,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, right front, then lower roof","from":"Right vent","string":27.6,"tolerance":1.4,"spare":72.4,"fit":"fits","left":"72","lights":11,"total":27.6,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit A 15.0 ft (1.0 ft slack).","cents":null}],"total":79999,"unpriced":true,"notes":[]}},
+{"id":"e","key":"E","name":"2 kits, small gable (2 Y)","secondary":false,"on":{"kits":2,"ys":2,"cables":1,"cuts":4,"connections":7,"lights":74,"darkFt":74,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",15.2],["Right gable, front slope",17.9],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"dark":[["Left gable, back slope",2.7],["Right gable, back slope",17.9],["Back eave",36],["Short front eave between the gables",1.4],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4]],"runs":[
+{"id":"A","name":"Kit A: left vent, Y to left back slope and front","from":"Left vent","string":89.8,"tolerance":4.5,"spare":10.3,"fit":"fits","left":"10","lights":36,"total":89.8,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Left gable, back slope",15.2,"lit"]],[["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, right front, then Y to the small gable and the lower roof","from":"Right vent","string":92.6,"tolerance":4.6,"spare":7.4,"fit":"tight","left":"7","lights":38,"total":108.6,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"],["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"]],"branches":[[["Hop across to the small gable",4.5,"lead"],["Window gable, right rake",9.1,"lit"],["Window gable, left rake",9.1,"lit"]],[["Cable: back along to the wall corner",1.5,"cable"],["Cable: down the front-right corner to the garage roof",8,"cable"],["Cable: across to the garage eave corner",1.6,"cable"],["Garage roof, right side eave",5.9,"lit"],["Garage roof, front eave",24.2,"lit"],["Garage roof, left side eave",5.9,"lit"],["Gap up to the porch eave",0.7,"bridge"],["Porch, front eave",5.5,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":2,"name":"Y connector (Govee)","note":"Listed in the 100 ft box, one per kit: confirm in the box.","cents":0},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit B 11.1 ft (4.9 ft slack).","cents":null},{"qty":4,"name":"Cuts in the light string: connectors and plug ends","note":"Each 100 ft box lists 2 wire connectors. Check what each cut needs; anything more has no confirmed price.","cents":null}],"total":79999,"unpriced":true,"notes":["Kit B has only 7.4 ft of string left over: measure before cutting.","Kit B’s Y sits at the front-right corner, partway along the run. Whether Govee’s Y may be fitted there is unverified, and this option does not work with the Y at the control box."]},"off":{"kits":2,"ys":1,"cables":0,"cuts":2,"connections":3,"lights":57,"darkFt":116,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",15.2],["Right gable, front slope",17.9],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6],["Window gable, left rake",9.1],["Window gable, right rake",9.1]],"dark":[["Left gable, back slope",2.7],["Right gable, back slope",17.9],["Back eave",36],["Short front eave between the gables",1.4],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"runs":[
+{"id":"A","name":"Kit A: left vent, Y to left back slope and front","from":"Left vent","string":89.8,"tolerance":4.5,"spare":10.3,"fit":"fits","left":"10","lights":36,"total":89.8,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Left gable, back slope",15.2,"lit"]],[["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, right front, then Y to the small gable and the lower roof","from":"Right vent","string":50.4,"tolerance":2.5,"spare":49.6,"fit":"fits","left":"50","lights":21,"total":50.4,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"],["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"]],"branches":[[["Hop across to the small gable",4.5,"lead"],["Window gable, right rake",9.1,"lit"],["Window gable, left rake",9.1,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":1,"name":"Y connector (Govee)","note":"Listed in the 100 ft box, one per kit: confirm in the box.","cents":0},{"qty":2,"name":"Cuts in the light string: connectors and plug ends","note":"Each 100 ft box lists 2 wire connectors. Check what each cut needs; anything more has no confirmed price.","cents":null}],"total":79999,"unpriced":true,"notes":["Kit B has only 49.6 ft of string left over: measure before cutting."]}},
+{"id":"split","key":"Split","name":"upper only, split at vents (2 Y)","secondary":true,"on":{"kits":2,"ys":2,"cables":1,"cuts":3,"connections":6,"lights":70,"darkFt":77,"lit":[["Left gable, front slope",17.9],["Left gable, back slope",17.9],["Right gable, front slope",17.9],["Right gable, back slope",17.9],["Back eave",36],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6]],"dark":[["Short front eave between the gables",1.4],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"runs":[
+{"id":"A","name":"Kit A: left vent, Y to front and back","from":"Left vent","string":84.5,"tolerance":4.2,"spare":15.5,"fit":"fits","left":"15","lights":36,"total":100.5,"split":true,"trunk":[["Cable: vent up to the gable peak",2.5,"cable"],["Cable: peak out to the roof edge",1,"cable"]],"branches":[[["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"]],[["Left gable, back slope",17.9,"lit"],["Back eave, left part",31.4,"lit"]]]},
+{"id":"B","name":"Kit B: right vent, Y to front and back","from":"Right vent","string":84.5,"tolerance":4.2,"spare":15.5,"fit":"fits","left":"15","lights":34,"total":84.5,"split":true,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, front slope",17.9,"lit"],["Gap across to the big gable",0.6,"bridge"],["Big gable, right side eave",5.6,"lit"],["Big gable, right rake",14.4,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, left side eave",5.6,"lit"]],[["Right gable, back slope",17.9,"lit"],["Back eave, right part",4.6,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":2,"name":"Y connector (Govee)","note":"Listed in the 100 ft box, one per kit: confirm in the box.","cents":0},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit A 3.5 ft (12.5 ft slack).","cents":null},{"qty":3,"name":"Cuts in the light string: connectors and plug ends","note":"Each 100 ft box lists 2 wire connectors. Check what each cut needs; anything more has no confirmed price.","cents":null}],"total":79999,"unpriced":true,"notes":[]}},
+{"id":"oct","key":"Oct","name":"earlier two-run plan","secondary":true,"on":{"kits":2,"ys":0,"cables":1,"cuts":0,"connections":1,"lights":55,"darkFt":113,"lit":[["Left gable, front slope",17.9],["Right gable, back slope",17.9],["Back eave",36],["Stair gable, left side eave",1.6],["Stair gable, left rake",6.8],["Stair gable, right rake",6.8],["Stair gable, right side eave",1.6],["Big gable, left side eave",5.6],["Big gable, left rake",14.4],["Big gable, right rake",14.4],["Big gable, right side eave",5.6]],"dark":[["Left gable, back slope",17.9],["Right gable, front slope",17.9],["Short front eave between the gables",1.4],["Window gable, left rake",9.1],["Window gable, right rake",9.1],["Window gable, left side eave",1.7],["Window gable, right side eave",1.7],["Left eave return",4.4],["Right eave return",4.5],["Porch, left side eave",4],["Porch, front eave",5.5],["Garage roof, left side eave",5.9],["Garage roof, front eave",24.2],["Garage roof, right side eave",5.9]],"runs":[
+{"id":"1","name":"Run 1: left vent, left side, front","from":"Left vent","string":76.7,"tolerance":3.8,"spare":23.3,"fit":"fits","left":"23","lights":31,"total":92.7,"split":false,"trunk":[["Cable: vent up to the gable peak",2.5,"cable"],["Cable: peak out to the roof edge",1,"cable"]],"branches":[[["Left gable, front slope",17.9,"lit"],["Gap to the stair gable",0.6,"bridge"],["Stair gable, left side eave",1.6,"lit"],["Stair gable, left rake",6.8,"lit"],["Stair gable, right rake",6.8,"lit"],["Stair gable, right side eave",1.6,"lit"],["Gap across to the big gable",1.4,"bridge"],["Big gable, left side eave",5.6,"lit"],["Big gable, left rake",14.4,"lit"],["Big gable, right rake",14.4,"lit"],["Big gable, right side eave",5.6,"lit"]]]},
+{"id":"2","name":"Run 2: right vent, right side, back","from":"Right vent","string":57.4,"tolerance":2.9,"spare":42.6,"fit":"fits","left":"43","lights":24,"total":57.4,"split":false,"trunk":[["String from the vent up to the gable peak",2.5,"lead"],["String from the peak out to the roof edge",1,"lead"]],"branches":[[["Right gable, back slope",17.9,"lit"],["Back eave",36,"lit"]]]}],"items":[{"qty":1,"name":"2 Pro 100 ft two-kit bundle (2 × H3A51)","cents":79999},{"qty":1,"name":"Extension cable, 16 ft, 3-pin (third party)","note":"Used whole: kit 1 3.5 ft (12.5 ft slack).","cents":null}],"total":79999,"unpriced":true,"notes":["An earlier two-run idea, kept for reference: half of each side stays dark."]}}]}
+</script>
+<!-- lights-data:end -->
+
 <script>
+  // Option picker: figures for the selected route, kept in step with the 3D model.
+  (function () {
+    var data = JSON.parse(document.getElementById('lights-data').textContent);
+    var options = new Map(data.options.map(function (o) { return [o.id, o]; }));
+    var frame = document.getElementById('preview');
+    var toggle = document.getElementById('lower-toggle');
+    var buttons = new Map();
+    var current;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var el = function (tag, text, className) {
+      var node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    };
+    var fill = function (id, nodes) { $(id).replaceChildren.apply($(id), nodes); };
+    var money = function (cents) { return '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    var ft = function (n) { return n.toFixed(1) + ' ft'; };
+    var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
+    var figures = function (option, lower) { return !lower && option.off ? option.off : option.on; };
+
+    function fromHash() {
+      var params = new URLSearchParams(location.hash.slice(1));
+      var id = (params.get('option') || '').toLowerCase();
+      if (!options.has(id)) return { option: 'b', lower: true };
+      return { option: id, lower: params.get('lower') !== 'off' };
+    }
+    function hash() { return '#option=' + current.option + (current.lower ? '' : '&lower=off'); }
+
+    function pathList(steps, first) {
+      var list = el('ol', undefined, 'path');
+      if (first) list.append(el('li', first, 'run-node vent'));
+      steps.forEach(function (s) {
+        list.append(el('li', s[0] + ' · ' + ft(s[1]), 'run-node ' + s[2]));
+      });
+      return list;
+    }
+
+    function runCard(r) {
+      var card = el('div', undefined, 'run-diagram');
+      card.dataset.kit = r.id;
+      card.append(el('div', r.name, 'run-label'));
+      card.append(el('p', 'String ' + ft(r.string) + ' (±' + ft(r.tolerance) + ') · about ' + r.lights + ' of ' + data.kitLights + ' lights · ' + ft(r.total) + ' end to end with whole cables'));
+      var left = el('p');
+      var text = r.fit === 'over' ? 'Over length by ' + ft(-r.spare)
+        : 'Left over: ' + ft(r.spare) + ' of ' + data.kitFt + ' ft';
+      if (r.fit === 'tight') text += ' · TIGHT, under ' + data.tightFt + ' ft';
+      left.append(el('span', text, 'tag ' + (r.fit === 'over' ? 'tag-red' : r.fit === 'tight' ? 'tag-yellow' : 'tag-green')));
+      card.append(left);
+      if (r.split) {
+        if (r.trunk.length) card.append(el('h4', 'Before the Y'), pathList(r.trunk, r.from));
+        else card.append(el('h4', 'Y splitter at the ' + r.from.toLowerCase()));
+        r.branches.forEach(function (b, i) { card.append(el('h4', 'Y branch ' + (i + 1)), pathList(b)); });
+      } else {
+        card.append(pathList(r.trunk.concat.apply(r.trunk, r.branches), r.from));
+      }
+      return card;
+    }
+
+    function itemRow(item) {
+      var row = el('div', undefined, 'shop-item');
+      var name = el('span', item.qty + ' × ' + item.name, 'name');
+      if (item.note) name.append(el('small', item.note));
+      var cost = item.cents === null ? 'price not confirmed' : item.cents === 0 ? 'included ($0.00)' : money(item.cents);
+      row.append(el('span', undefined, 'bullet'), name, el('span', cost, 'cost'));
+      return row;
+    }
+
+    function render() {
+      var option = options.get(current.option);
+      var f = figures(option, current.lower);
+      var lowerOff = !!option.off && !current.lower;
+      var title = 'Option ' + option.key;
+
+      buttons.forEach(function (b, id) { b.setAttribute('aria-pressed', id === current.option); });
+      toggle.disabled = !option.off;
+      toggle.setAttribute('aria-pressed', !!option.off && current.lower);
+      $('fullscreen').href = 'house/' + hash();
+
+      $('picker-text').textContent = title + ': ' + option.name + (lowerOff ? '. Lower roof switched off' : '') + '. '
+        + f.kits + ' kits, ' + money(f.total) + (f.unpriced ? ' plus unpriced items' : '') + ', about ' + f.darkFt + ' ft of edge left dark.';
+      $('stat-kits').textContent = f.kits + ' × ' + data.kitFt + ' ft';
+      $('stat-cost').textContent = money(f.total);
+      $('stat-cost-label').textContent = f.unpriced ? 'Priced parts only, before tax' : 'Priced parts, before tax';
+      $('stat-lights').textContent = String(f.lights);
+      $('stat-dark').textContent = f.darkFt + ' ft';
+
+      $('plan-title').textContent = 'Install Plan · ' + title;
+      fill('runs', f.runs.map(runCard));
+      var notes = el('ul');
+      f.notes.forEach(function (n) { notes.append(el('li', n)); });
+      fill('option-notes', f.notes.length ? [el('h3', 'Watch out'), notes] : []);
+      fill('lit', f.lit.map(function (e) { return el('li', e[0] + ': ' + ft(e[1])); }));
+      fill('dark', f.dark.map(function (e) { return el('li', e[0] + ': ' + ft(e[1])); }));
+
+      $('parts-title').textContent = 'Parts and Cost · ' + title;
+      var total = el('div', undefined, 'shop-item total');
+      total.append(el('span', 'Total of priced items, before tax' + (f.unpriced ? ' (not the whole list)' : ''), 'name'), el('span', money(f.total), 'cost'));
+      fill('items', f.items.map(itemRow).concat(total));
+      $('work').textContent = 'Parts needed: ' + count(f.kits, 'kit', 'kits') + ', ' + count(f.ys, 'Y splitter', 'Y splitters') + ', '
+        + count(f.cables, 'extension cable', 'extension cables') + '. ' + count(f.cuts, 'cut', 'cuts') + ' in the light string (not counting trimming spare string); '
+        + count(f.connections, 'outdoor connection', 'outdoor connections') + ' to waterproof' + (f.cuts ? ', plus sealed cut ends.' : ', plus any trimmed end.');
+
+      var anyUnpriced = false;
+      fill('compare', data.options.map(function (o) {
+        var g = figures(o, current.lower);
+        var row = el('tr');
+        row.dataset.option = o.id;
+        if (o.id === current.option) { row.className = 'current'; row.setAttribute('aria-current', 'true'); }
+        var head = el('th', o.key);
+        head.scope = 'row';
+        anyUnpriced = anyUnpriced || g.unpriced;
+        row.append(head, el('td', money(g.total) + (g.unpriced ? '*' : ''), 'money'), el('td', g.kits), el('td', g.ys), el('td', g.cables),
+          el('td', g.runs.map(function (r) { return r.left; }).join('/'), 'money'), el('td', g.darkFt));
+        return row;
+      }));
+      $('compare-note').textContent = (anyUnpriced ? '* Plus items with no confirmed price. ' : '')
+        + 'Y: splitters. Cable: 16 ft extension cables. Left over: string per kit, A first. Shown with the lower roof ' + (current.lower ? 'on' : 'off') + ' where an option has one.';
+    }
+
+    // Tell the model, once it is there and only if it really is this site's page.
+    function send(pick) {
+      try {
+        if (frame.contentWindow.location.origin !== location.origin) return;
+      } catch (e) { return; }
+      frame.contentWindow.postMessage({ type: 'lights-page', option: current.option, lower: current.lower, pick: pick }, location.origin);
+    }
+    function remember() { history.replaceState(history.state, '', hash()); }
+    function choose(next) {
+      current = next;
+      render();
+      remember();
+      send(true);
+    }
+
+    data.options.forEach(function (o) {
+      var b = el('button', o.key, 'opt' + (o.secondary ? ' minor' : ''));
+      b.type = 'button';
+      b.dataset.option = o.id;
+      b.setAttribute('aria-label', 'Option ' + o.key + ': ' + o.name);
+      b.addEventListener('click', function () { choose({ option: o.id, lower: current.lower }); });
+      buttons.set(o.id, b);
+      if (o.secondary) $('opts-minor').insertBefore(b, toggle);
+      else $('opts-main').append(b);
+    });
+    toggle.addEventListener('click', function () { choose({ option: current.option, lower: !current.lower }); });
+
+    window.addEventListener('message', function (e) {
+      if (e.source !== frame.contentWindow || e.origin !== location.origin) return;
+      var d = e.data;
+      if (!d || !options.has(d.option) || typeof d.lower !== 'boolean') return;
+      if (d.type === 'lights-ready') send(false);
+      else if (d.type === 'lights-state' && (d.option !== current.option || d.lower !== current.lower)) {
+        current = { option: d.option, lower: d.lower };
+        render();
+        remember(); // nothing is sent back
+      }
+    });
+    frame.addEventListener('load', function () { send(false); });
+    window.addEventListener('hashchange', function () { current = fromHash(); render(); send(true); });
+
+    $('price-date').textContent = data.priceDate;
+    $('tolerance').textContent = '±' + data.tolerancePct + '%';
+    $('edges-upper').textContent = data.edges.upper;
+    $('edges-lower').textContent = data.edges.lower;
+    $('edges-total').textContent = data.edges.total;
+    current = fromHash();
+    render();
+    send(false);
+  })();
+
   // The cover keeps touch and wheel scrolling on the page until the model is chosen.
   (function () {
     var frame = document.getElementById('preview');
